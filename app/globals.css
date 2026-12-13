@@ -248,6 +248,10 @@ p {
 }
 .list {
   width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  font-size: clamp(14px, 4vw, 18px);
 }
 .list div {
   display: flex;
@@ -255,11 +259,10 @@ p {
   text-transform: capitalize;
   background: #10173580;
   border-radius: 16px;
-  margin: 4px 0;
-  padding-right: 18px;
+  padding: 4px 7px 4px 0;
 }
 .list canvas {
-  width: min(18vw, 9dvh);
+  width: min(13vw, 8dvh, 60px);
   height: auto;
 }
 .list span {
@@ -329,5 +332,19 @@ p {
   }
   nav {
     gap: 5px;
+  }
+}
+
+@media (max-width: 375px) {
+  .card {
+    padding: 14px;
+    width: 96vw;
+  }
+  .list canvas {
+    width: 11vw;
+  }
+  .list {
+    gap: 4px;
+    font-size: 13px;
   }
 }

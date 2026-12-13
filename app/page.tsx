@@ -78,7 +78,7 @@ function Guide() {
   return (
     <>
       <h2>How to play</h2>
-      <p>Swipe or drag through flying birds to turn them into roasts. Dodge the bats!</p>
+      <p>60 seconds. Swipe or drag through birds to roast them. Dodge the bats!</p>
       <div className="list">
         {Object.entries(points).map(([kind, value]) => (
           <div key={kind}>
@@ -103,7 +103,10 @@ function Guide() {
           </div>
         ))}
       </div>
-      <p>60 seconds. Each extra bird in a swipe adds 5 more bonus points. Bats break the combo.</p>
+      <p>
+        Watch for flocks lining up! Swipe through them together for a rising bonus. Bats break your
+        combo.
+      </p>
     </>
   );
 }

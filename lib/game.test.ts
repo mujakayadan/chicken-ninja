@@ -46,6 +46,61 @@ describe("Arcade rules", () => {
     expect(round.birds[0]?.y).toBeGreaterThan(0);
     const flock = Array.from({ length: 100 }, (_, i) => species(i / 100));
     expect(flock.filter((k) => k === "turkey")).toHaveLength(5);
-    expect(new Set(flock).size).toBe(5);
+    expect(new Set(flock).size).toBe(8);
   });
+});
+
+describe("flock timing", () => {
+  it.each([
+    [320, 640],
+    [390, 844],
+    [1280, 800],
+    [844, 390],
+  ])("aligns a safe trio at %i by %i", (w, h) => {
+    const round = new Round();
+    const tick = (dt: number) => round.step(dt, w, h, () => 0.99);
+    tick(0.01);
+    tick(2.6);
+    const trio = round.birds.filter((b) => b.formation);
+    expect(trio).toHaveLength(3);
+    expect(trio.every((b) => b.kind === "turkey" && b.y < 0)).toBe(true);
+    const span = () => Math.max(...trio.map((b) => b.x)) - Math.min(...trio.map((b) => b.x));
+    const wide = span();
+    tick(1.87);
+    expect(span()).toBeLessThan(wide);
+    expect(trio.every((b) => b.x > b.radius && b.x < w - b.radius)).toBe(true);
+    const hits = round.slice({ x: w, y: h / 2 }, { x: 0, y: h / 2 });
+    expect(hits.map((b) => b.value)).toEqual([50, 55, 60]);
+    expect(round.longest).toBe(3);
+  });
+  it.each([0, 0.5, 0.999])("mixes singles with repeated bat-free flocks for roll %f", (roll) => {
+    const round = new Round();
+    const groups = new Set<number>();
+    let count = 0;
+    for (let i = 0; i < 600; i++) {
+      const spawned = round.step(0.1, 390, 844, () => roll);
+      if (!spawned) continue;
+      const wave = round.birds.filter((b) => b.formation?.travel === 0);
+      if (!wave.length) continue;
+      count++;
+      expect(wave.every((b) => b.kind !== "bat")).toBe(true);
+      groups.add(wave.length);
+    }
+    expect(count).toBeGreaterThanOrEqual(8);
+    expect(groups.has(2 + Math.floor(roll * 3))).toBe(true);
+  });
+});
+
+it("keeps the opening flock within reach during a 300 ms swipe", () => {
+  const round = new Round();
+  const tick = (dt: number) => round.step(dt, 390, 844, () => 0.99);
+  tick(0.01);
+  tick(2.6);
+  tick(1.72);
+  for (let i = 0; i < 4; i++) {
+    const flock = round.birds.filter((b) => b.formation);
+    expect(flock).toHaveLength(3);
+    expect(flock.every((b) => Math.abs(b.y - 422) < b.radius)).toBe(true);
+    tick(0.1);
+  }
 });
