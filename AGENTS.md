@@ -103,3 +103,13 @@ These are the standards of the [tickit plugin suite](https://github.com/mujakaya
 - PR titles and commit messages follow Conventional Commits (`feat(api): add health check`); the `release` workflow computes semver tags (`vX.Y.Z`) and release notes directly on `main` when `dev` merges into `main`. Local push hooks (`prek` via `.pre-commit-config.yaml`) run lint and tests; never `--no-verify`.
 - Repo-level pre/post agent lifecycle hooks are declared in `litemcp.hooks.json` and wired across harnesses with `litemcp hooks install` (verify locally with `litemcp hooks list` and `litemcp hooks test`). Built-in zero-spawn guards (`block-no-verify`, `shell-denylist`, `protected-paths`, `secret-pattern-guard`, and opt-in `prek-on-edit`) complement Git hooks deterministically; never bypass or disable them.
 - Link issues in the PR body (`Closes #12`).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

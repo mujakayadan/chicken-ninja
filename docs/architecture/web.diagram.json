@@ -1,0 +1,22 @@
+{
+  "title": "Chicken Ninja   -   Web deployment",
+  "nodes": [
+    {
+      "id": "player",
+      "icon": "onprem.client.Client",
+      "label": "Browser - Canvas + Audio"
+    },
+    {
+      "id": "server",
+      "icon": "onprem.container.Docker",
+      "label": "Next.js - Port 3000"
+    }
+  ],
+  "edges": [
+    {
+      "from": "player",
+      "to": "server",
+      "label": "Page and assets"
+    }
+  ]
+}

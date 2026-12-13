@@ -4,7 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Chicken Ninja",
-  description: "A touch-friendly arcade game about swiping through flying poultry and dodging bats.",
+  description:
+    "A touch-friendly arcade game about swiping through flying poultry and dodging bats.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
