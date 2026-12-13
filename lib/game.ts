@@ -64,8 +64,10 @@ function positionMember(bird: Flyer, w: number, h: number, dt: number) {
   const focus = margin + (w - 2 * margin) * center;
   bird.radius = radius;
   bird.x = focus + slot * width;
+  // Ease into the center so the player can finish a swipe before the flock dives.
+  const descent = travel + 0.116 * Math.sin(2 * Math.PI * travel);
   bird.y =
-    travel * (h + 4 * radius) -
+    descent * (h + 4 * radius) -
     2 * radius +
     slot * radius * slope -
     Math.abs(slot) * radius * spread * 2.2;
@@ -105,7 +107,7 @@ export class Round {
       positionMember(member, w, h, 0);
       this.birds.push(member);
     }
-    this.next = seconds * 0.32;
+    this.next = seconds * 0.4;
     this.untilFlock = 4.4 + random() * 1.7 + this.time / duration;
     return lead;
   }

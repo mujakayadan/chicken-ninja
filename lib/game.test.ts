@@ -90,3 +90,17 @@ describe("flock timing", () => {
     expect(groups.has(2 + Math.floor(roll * 3))).toBe(true);
   });
 });
+
+it("keeps the opening flock within reach during a 300 ms swipe", () => {
+  const round = new Round();
+  const tick = (dt: number) => round.step(dt, 390, 844, () => 0.99);
+  tick(0.01);
+  tick(2.6);
+  tick(1.72);
+  for (let i = 0; i < 4; i++) {
+    const flock = round.birds.filter((b) => b.formation);
+    expect(flock).toHaveLength(3);
+    expect(flock.every((b) => Math.abs(b.y - 422) < b.radius)).toBe(true);
+    tick(0.1);
+  }
+});
