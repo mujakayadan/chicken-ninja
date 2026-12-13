@@ -4,7 +4,7 @@ A touch-friendly arcade game about swiping through flying poultry and dodging ba
 
 ## Stack
 
-- **Next.js 16** (App Router, React 19, Turbopack for dev and build), Node.js 24
+- **Next.js 16** (App Router, React 19, Turbopack for dev and build), Node.js 26
 - **pnpm** for packages and scripts (`packageManager` pins the version)
 - **TypeScript 7** in strict mode, type-checked with `tsc --noEmit` (Next.js does not block builds on it; CI does)
 - **Biome** for linting, formatting and import sorting (no ESLint or Prettier)

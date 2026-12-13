@@ -21,7 +21,7 @@ Press Escape or use Pause to stop the clock. Leaving the tab pauses the round. S
 
 ## Development
 
-Use Node.js 24 and pnpm. Open http://localhost:3000 after starting the development server.
+Use Node.js 26 and pnpm. Open http://localhost:3000 after starting the development server.
 
 ```shell
 pnpm install --frozen-lockfile
