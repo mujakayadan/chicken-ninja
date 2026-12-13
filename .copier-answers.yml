@@ -1,0 +1,22 @@
+# Changes here will be overwritten by Copier. Do not edit manually.
+_commit: v2.16.0
+_src_path: https://github.com/mujakayadan/tickit.git
+agents:
+- cursor
+- claude
+author_email: ''
+author_name: Muja Kayadan
+description: A touch-friendly arcade game about swiping through flying poultry and
+    dodging bats.
+docker: true
+git_lfs: false
+github_ci: true
+initialize_git: true
+install_deps: true
+language: typescript
+license: Apache-2.0
+mcp_servers:
+- context7
+project_name: Chicken Ninja
+project_slug: chicken-ninja
+typescript_profile: next
