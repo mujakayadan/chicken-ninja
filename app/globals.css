@@ -1,14 +1,333 @@
-:root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
+@font-face {
+  font-family: Arcade;
+  src: url("/title.woff2") format("woff2");
+  font-display: swap;
 }
-
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #111933;
+  --panel: linear-gradient(#354670, #172346);
+  --rim: inset 0 2px #ffffff42, 0 3px 0 var(--ink), 0 6px 0 #0b16353b;
+}
 body {
   margin: 0;
+  font:
+    20px Arcade,
+    sans-serif;
+  color: white;
+  user-select: none;
+  -webkit-user-select: none;
 }
-
 main {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 4rem 1.5rem;
+  position: fixed;
+  inset: 0;
+  background: #20bfff url("/valley.webp") center / 100% 100% no-repeat;
+  overflow: hidden;
+  isolation: isolate;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  main {
+    background-image: url("/portrait.webp");
+  }
+}
+button {
+  touch-action: manipulation;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  text-transform: uppercase;
+  transition:
+    transform 0.16s,
+    filter 0.16s;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 5px;
+}
+@media (hover: hover) {
+  button:hover {
+    filter: brightness(1.13);
+    transform: translateY(-3px) scale(1.045);
+  }
+}
+button:active {
+  transform: translateY(3px) scale(0.96);
+}
+svg {
+  pointer-events: none;
+  width: 1em;
+  height: 1em;
+  filter: drop-shadow(0 2px 0 #09102976);
+}
+header,
+nav,
+.badge,
+.timer {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: absolute;
+  inset: 0 0 auto;
+  justify-content: space-between;
+  padding: clamp(14px, 3.2vmin, 38px);
+  pointer-events: none;
+}
+nav {
+  gap: clamp(9px, 1.6vmin, 20px);
+  pointer-events: auto;
+}
+.badge,
+.timer,
+.circle,
+.help {
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 3em;
+  box-shadow: var(--rim);
+}
+.circle,
+.badge,
+.timer {
+  font-size: clamp(23px, 3.8vmin, 37px);
+  height: 2em;
+}
+.circle {
+  width: 2em;
+  padding: 0;
+}
+.badge,
+.timer {
+  gap: 0.34em;
+  line-height: 0.95;
+  padding: 0 0.72em 0 0.52em;
+  text-shadow: 0 2px var(--ink);
+}
+.badge svg {
+  font-size: 1.3em;
+}
+small {
+  display: block;
+  color: #ffda45;
+  font-size: 0.48em;
+  letter-spacing: 0.08em;
+}
+.timer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.urgent {
+  color: #ff8058;
+}
+.menu,
+.shade,
+.field,
+.petals {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.menu {
+  pointer-events: none;
+}
+.menu button {
+  pointer-events: auto;
+}
+h1 {
+  font-size: 0;
+  width: min(59dvh, 86vw);
+  aspect-ratio: 1;
+  margin: 0 0 2.8dvh;
+  background: url("/logo.webp") center / contain no-repeat;
+  filter: drop-shadow(0 8px 0 #03163138);
+  animation: float 4s ease-in-out infinite;
+}
+.action {
+  font-size: clamp(26px, min(6.35dvh, 11vw), 80px);
+  line-height: 1;
+  min-width: 5.6em;
+  padding: 0.22em 0.72em 0.29em;
+  background: linear-gradient(#ffdc49, #ff990b 52%, #ff7100 53%, #ff5005);
+  border: 0.09em solid var(--ink);
+  border-radius: 0.55em;
+  box-shadow:
+    inset 0 0.09em 0 #fff588,
+    inset 0 -0.09em 0 #ec4202,
+    0 0.11em 0 #b62709,
+    0 0.19em 0 var(--ink),
+    0 0.28em 0 #10132842;
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0.092em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 0.06em var(--ink);
+}
+.action svg {
+  font-size: 0.84em;
+  stroke: var(--ink);
+  stroke-width: 2;
+  filter: drop-shadow(0 2px var(--ink));
+}
+.help {
+  font-size: clamp(16px, 2.6dvh, 32px);
+  margin-top: 4.4dvh;
+  padding: 0.42em 1.1em;
+  gap: 0.5em;
+  text-shadow: 0 2px var(--ink);
+}
+.help span {
+  color: var(--ink);
+  background: #fff;
+  border-radius: 50%;
+  width: 1.2em;
+  text-shadow: none;
+}
+.field {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.shade {
+  background: #08153490;
+  backdrop-filter: blur(5px);
+}
+.card {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  width: min(90vw, 430px);
+  max-height: 94dvh;
+  overflow: auto;
+  text-align: center;
+  padding: 22px;
+  border: 5px solid var(--ink);
+  border-radius: 32px;
+  background: var(--panel);
+  box-shadow: var(--rim);
+}
+.card > * {
+  flex: none;
+}
+h2,
+.total {
+  margin: 0;
+  text-transform: uppercase;
+  font-size: clamp(32px, 6vmin, 47px);
+  text-shadow: 0 4px var(--ink);
+  color: #ffdc35;
+}
+.total {
+  font-size: 72px;
+  color: white;
+}
+p {
+  margin: 10px 0;
+  line-height: 1.25;
+  font-size: clamp(16px, 3vmin, 20px);
+}
+.card .action {
+  font-size: min(7vw, 32px);
+  margin: 15px 0 24px;
+}
+.back {
+  background: none;
+  border: none;
+  font-size: 18px;
+  padding: 9px;
+}
+.list {
+  width: 100%;
+}
+.list div {
+  display: flex;
+  align-items: center;
+  text-transform: capitalize;
+  background: #10173580;
+  border-radius: 16px;
+  margin: 4px 0;
+  padding-right: 18px;
+}
+.list canvas {
+  width: min(18vw, 9dvh);
+  height: auto;
+}
+.list span {
+  margin-left: auto;
+  color: #ffda45;
+}
+.list .bad {
+  color: #ff7777;
+}
+.petals {
+  pointer-events: none;
+  overflow: hidden;
+}
+.petals i {
+  position: absolute;
+  top: -5%;
+  width: 16px;
+  height: 9px;
+  border-radius: 95% 0 95% 0;
+  background: linear-gradient(145deg, #fff5fa, #ff80b2);
+  animation: fall linear infinite;
+}
+.petals i:nth-child(odd) {
+  width: 10px;
+  height: 6px;
+  opacity: 0.85;
+}
+@keyframes fall {
+  from {
+    transform: translate(-12vw, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(14vw, 115dvh) rotate(700deg);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-1dvh) rotate(-1deg);
+  }
+}
+@media (max-height: 500px) {
+  h1 {
+    width: 49dvh;
+  }
+  .help {
+    margin-top: 6dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  h1 {
+    animation: none;
+  }
+  .petals {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  header {
+    padding: 9px;
+  }
+  .timer,
+  .badge {
+    font-size: 19px;
+  }
+  .circle {
+    font-size: 22px;
+  }
+  nav {
+    gap: 5px;
+  }
 }
