@@ -4,6 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Chicken Ninja",
+  icons: { icon: "/logo.webp" },
   description:
     "A touch-friendly arcade game about swiping through flying poultry and dodging bats.",
 };
