@@ -1,10 +1,14 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import Home from "./page";
 
 describe("Home", () => {
-  it("renders the greeting heading", () => {
+  it("shows the stored best and mute toggle", () => {
+    localStorage.setItem("chicken-best", "235");
     render(<Home />);
-    const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.textContent).toMatch(/^Hello, .+!$/);
+    expect(screen.getByRole("heading").textContent).toBe("Chicken Ninja");
+    expect(screen.getByText("235")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Mute sound"));
+    expect(screen.getByLabelText("Enable sound")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
   });
 });
