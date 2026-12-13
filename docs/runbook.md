@@ -1,7 +1,7 @@
 # Web runbook
 
 ## Deploy
-Run `pnpm install --frozen-lockfile`, `pnpm run check` and `pnpm build` on Node 24. Build with `docker build -t chicken-ninja .` and start with `docker run --rm -p 127.0.0.1:3000:3000 chicken-ninja`.
+Run `pnpm install --frozen-lockfile`, `pnpm run check` and `pnpm build` on Node 26. Build with `docker build -t chicken-ninja .` and start with `docker run --rm -p 127.0.0.1:3000:3000 chicken-ninja`.
 
 ## Rollback
 Redeploy the last verified image and repeat the smoke test.

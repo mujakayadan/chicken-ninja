@@ -110,7 +110,7 @@ Local execution requires no paid service. Hosting and store accounts are outside
 ## 16. Open source and dependencies
 | Component | License | Verdict | Rationale |
 |---|---|---|---|
-| Next.js 16.4.6 | MIT | Adopt | Tickit web shell and health check |
+| Next.js 16.5.1 | MIT | Adopt | Tickit web shell and health check |
 | React and React DOM 19.3.1 | MIT | Adopt | Screen state and controls |
 
  Lilita One ships under the SIL Open Font License in public/font-license.txt. Native Canvas and Web Audio keep the game independent of third-party engines.
