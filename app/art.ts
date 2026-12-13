@@ -47,12 +47,42 @@ function mirror(c: Pen, draw: () => void) {
   }
 }
 
-export function bird(c: Pen, kind: Kind, phase: number) {
+const plumage: Record<Kind, string> = {
+  chicken: white,
+  goose: white,
+  duck: "#ffdb32",
+  turkey: "#ac532c",
+  bat: "#534488",
+  parrot: "#1ad688",
+  owl: "#b46b3c",
+  puffin: "#283451",
+};
+
+function markings(c: Pen, kind: Kind) {
+  if (kind === "owl") {
+    mirror(c, () => {
+      shape(c, "M7 -23 L30 -39 L28 -9Z", "#864622");
+      oval(c, 14, -5, 16, 17, "#ffde9a", 2);
+      oval(c, 13, -5, 10, 11, "#ffbc14", 0);
+      shape(c, "M2 16 L9 19 L14 15 Q12 27 2 16", "#99522b", 0);
+    });
+  }
+  if (kind === "puffin") {
+    mirror(c, () => oval(c, 12, 0, 16, 20, white, 0, -0.27));
+    oval(c, 0, 18, 20, 13, white, 0);
+  }
+  if (kind === "parrot") {
+    shape(c, "M-16 -20 Q-27 -47 -4 -32 Q-6 -54 8 -33 Q30 -45 15 -19Z", "#ef344b", 3);
+    mirror(c, () => oval(c, 14, -5, 12, 13, "#ffffd9", 0));
+    oval(c, 0, 19, 20, 13, "#ffee54", 0);
+  }
+}
+export function bird(c: Pen, kind: Kind, phase: number, inFlock = false) {
   const bat = kind === "bat",
     duck = kind === "duck",
     turkey = kind === "turkey",
     goose = kind === "goose";
-  const color = bat ? "#534488" : duck ? "#ffdb32" : turkey ? "#ac532c" : white;
+  const color = plumage[kind];
   c.lineJoin = "round";
   if (turkey) {
     for (let i = -3; i <= 3; i++) {
@@ -65,6 +95,7 @@ export function bird(c: Pen, kind: Kind, phase: number) {
   }
   mirror(c, () => {
     c.translate(19, 0);
+    if (inFlock) c.scale(0.76, 1);
     c.rotate(Math.sin(phase * 6) * 0.72);
     if (bat) shape(c, "M0 0 Q31 -47 58 -25 Q43 -17 49 5 Q30 -2 27 17 Q14 7 0 20Z", "#784aba");
     else {
@@ -92,6 +123,7 @@ export function bird(c: Pen, kind: Kind, phase: number) {
     bat ? "#8264b4" : turkey ? "#dd8144" : duck ? "#fff198" : "#e2e7fa",
     0,
   );
+  markings(c, kind);
   if (goose || turkey) {
     shape(
       c,
@@ -113,6 +145,12 @@ export function bird(c: Pen, kind: Kind, phase: number) {
   });
   if (bat) {
     shape(c, "M-12 6 L-7 16 L-4 8 L4 8 L7 16 L12 6 Q0 10 -12 6Z", white, 2);
+  } else if (kind === "puffin") {
+    shape(c, "M-15 6 Q0 -12 15 6 L0 20Z", "#ff641d", 2.5);
+    shape(c, "M-10 6 Q0 1 10 6 L0 11Z", "#ffda47", 0);
+  } else if (kind === "parrot") {
+    shape(c, "M-10 5 Q2 -10 12 4 Q12 15 0 19 Q2 8 -10 5Z", ink, 2);
+    shape(c, "M-8 4 Q2 -7 10 4 L3 10Z", "#ff952b", 0);
   } else if (duck || goose) {
     shape(c, "M-15 4 Q-2 -5 15 3 C27 18 -25 17 -15 4Z", "#ff8a1d", 2.6);
     shape(c, "M-11 6 Q0 8 12 6 Q1 11 -11 6", ink, 0);
@@ -166,11 +204,26 @@ export function effect(c: Pen, hit: Hit) {
   const y = Math.max((-hit.y * 46) / hit.radius + 33, -36 - t * 48);
   c.strokeText(value, 0, y);
   c.fillText(value, 0, y);
-  if (hit.combo > 1) {
-    c.font = "19px Arcade, sans-serif";
-    c.fillStyle = white;
-    const label = `${hit.combo}x COMBO`;
-    c.strokeText(label, 0, y + 21);
-    c.fillText(label, 0, y + 21);
-  }
+}
+
+export function reaction(c: Pen, hit: Hit, w: number, h: number) {
+  const bat = hit.kind === "bat";
+  if (!bat && hit.combo < 2) return;
+  const label = bat ? "OOPS!" : `${hit.combo}× COMBO!`;
+  const size = Math.min(48, w * 0.092, h * 0.072);
+  const pop = 1 + 0.15 * Math.sin(Math.min(1, hit.age * 5) * Math.PI);
+  c.save();
+  c.translate(w / 2, Math.min(h * 0.38, Math.max(102, h * 0.2)) - hit.age * 15);
+  c.scale(pop, pop);
+  c.rotate(-0.055);
+  c.globalAlpha = Math.min(1, (0.85 - hit.age) * 4);
+  c.font = `${size}px Arcade, sans-serif`;
+  c.textAlign = "center";
+  c.lineJoin = "round";
+  c.lineWidth = size * 0.19;
+  c.strokeStyle = ink;
+  c.strokeText(label, 0, 0);
+  c.fillStyle = bat ? "#ff7868" : hit.combo >= 3 ? "#ffdb36" : white;
+  c.fillText(label, 0, 0);
+  c.restore();
 }

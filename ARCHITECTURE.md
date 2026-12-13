@@ -6,7 +6,7 @@ One player competes against a local record. The browser runs the entire round. N
 ## 2. Requirements
 | ID | Acceptance |
 |---|---|
-| FR-01 | Swipe through flapping birds for roasts, points and combos. Bats deduct 25. |
+| FR-01 | Swipe through flapping birds for roasts, points and combos. Flocks of two to four align near mid-screen. Three consecutive hits trigger a cheer. Bats deduct 25 and trigger a warning sound. |
 | FR-02 | Play, pause, resume and replay a 60-second round. Keep the best completed score when storage permits. |
 | NFR-01 | Play at 390 × 844 and 1280 × 800 with zero gameplay API calls. Verify with touch and mouse smoke tests. |
 
@@ -84,7 +84,7 @@ erDiagram
  ROUND ||--o{ HIT : displays
 ```
 
-A round owns transient flyers and hit effects. The sole persistent field is the integer chicken-best in origin-local storage.
+A round owns transient flyers and hit effects. Flock members share the same flight duration and center. Normalized progress determines their positions across viewport changes. Solo flyers drift independently. The sole persistent field is the integer chicken-best in origin-local storage.
 
 ## 9. Interfaces
 GET / loads the game. GET /api/health checks the process. Pointer coordinates and collision radii use CSS pixels. Time uses seconds.

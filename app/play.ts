@@ -1,5 +1,5 @@
 import type { Point, Round } from "../lib/game";
-import { bird, effect } from "./art";
+import { bird, effect, reaction } from "./art";
 import type { Sound } from "./audio";
 
 export function play(
@@ -48,7 +48,7 @@ export function play(
     if (id !== e.pointerId || !last) return;
     const p = { x: e.clientX, y: e.clientY };
     const hits = round.slice(last, p);
-    for (const hit of hits) sound.hit(hit.combo);
+    if (hits.length) sound.react(hits);
     if (hits.length) refresh();
     trail.push({ ...last, time: performance.now() }, { ...p, time: performance.now() });
     last = p;
@@ -74,7 +74,7 @@ export function play(
       c.translate(b.x, b.y);
       c.scale(b.radius / 46, b.radius / 46);
       c.rotate(Math.cos(b.phase) * 0.17);
-      bird(c, b.kind, b.phase);
+      bird(c, b.kind, b.phase, !!b.formation);
       c.restore();
     }
     for (const hit of round.hits) {
@@ -84,6 +84,8 @@ export function play(
       effect(c, hit);
       c.restore();
     }
+    const lastEvent = round.hits.findLast((hit) => hit.combo !== 1);
+    if (lastEvent) reaction(c, lastEvent, w, h);
     trail = trail.filter((p) => now - p.time < 145);
     c.save();
     c.lineCap = "round";

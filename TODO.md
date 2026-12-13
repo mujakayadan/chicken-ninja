@@ -33,5 +33,20 @@ Use lib/game.ts for simulation and app/play.ts for the browser loop.
 - [x] Test the guide, swiping, pause and resume on a phone viewport.
 - [x] Verify replay and local record retention on desktop.
 
+### T-002 Coordinate flocks and audio feedback
+- **Milestone:** M1
+- **Depends on:** T-001
+- **Traces:** FR-01, NFR-01, ARCHITECTURE.md §8
+- **Estimate:** 1d
+- **Issue:** #8
+
+Use the round simulation to coordinate flight paths and the browser sound layer for calls and reactions.
+
+**Acceptance criteria**
+
+- [x] Verify flock convergence and combo scores on touch and desktop layouts.
+- [x] Include puffins, parrots and owls in the guide and scoring table.
+- [x] Render calls, cheers and a distinct bat penalty sound. Verify mute silences the output.
+
 ## Future platforms
 Android and iOS distribution are deferred. Validate safe areas, gestures, suspend and resume, audio interruptions and record persistence on physical devices before store delivery.
