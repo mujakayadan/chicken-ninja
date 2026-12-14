@@ -1,4 +1,5 @@
 import type { Hit, Kind } from "../lib/game";
+import { burst } from "./strike";
 
 type Pen = CanvasRenderingContext2D;
 const ink = "#171731",
@@ -174,20 +175,6 @@ export function effect(c: Pen, hit: Hit) {
   const t = hit.age,
     bat = hit.kind === "bat";
   c.globalAlpha = Math.min(1, (0.85 - t) * 4);
-  for (let i = 0; i < 12; i++) {
-    const angle = (i * Math.PI) / 6,
-      d = 32 + t * (75 + i * 5);
-    oval(
-      c,
-      d * Math.sin(angle),
-      d * Math.cos(angle) + t * t * 90,
-      4,
-      9,
-      bat ? "#a36bff" : i % 2 ? gold : white,
-      1,
-      angle + t * 6,
-    );
-  }
   if (!bat) {
     c.save();
     c.translate(0, 170 * t * t - 67 * t);
@@ -195,6 +182,7 @@ export function effect(c: Pen, hit: Hit) {
     roast(c);
     c.restore();
   }
+  burst(c, hit);
   c.textAlign = "center";
   c.lineWidth = 6;
   c.strokeStyle = ink;

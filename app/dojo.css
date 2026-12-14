@@ -1,0 +1,158 @@
+.dojo {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  animation: vanish 2.3s forwards;
+}
+.dojo:hover,
+.dojo:active {
+  transform: none;
+  filter: none;
+}
+.door {
+  --wood: linear-gradient(90deg, #311527, #792c1b 7%, #bb4c20 16%, #782717 72%, #391726);
+  position: absolute;
+  inset: 0 50% 0 0;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #30112299, transparent 35%, #cc4a1422 94%, #3c142998),
+    linear-gradient(#39122ad9, transparent 22%, #ff9a3033 52%, #591a2866 83%, #301429),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(10vmin - 10px),
+      #551d20 calc(10vmin - 10px) calc(10vmin - 3px),
+      #c56e31 calc(10vmin - 3px) 10vmin
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 calc(14vmin - 8px),
+      #64241d calc(14vmin - 8px) calc(14vmin - 2px),
+      #ffa952 calc(14vmin - 2px) 14vmin
+    ),
+    radial-gradient(ellipse at right, #fff8bf 5%, #ffbd55 48%, #d7451d);
+  box-shadow:
+    inset 0 0 12vmin #431426,
+    0 0 4vmin #301429;
+  animation: open-door 0.86s 1.18s cubic-bezier(0.65, 0, 0.18, 1) both;
+}
+.right {
+  --opening: 107%;
+  --nudge: 2%;
+  left: 50%;
+  right: 0;
+  scale: -1 1;
+}
+.door::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 5vmin;
+  background: var(--wood);
+  border-inline: 3px solid #321224;
+  box-shadow: -5px 0 15px #2a0c1755;
+}
+.door::after {
+  content: "";
+  position: absolute;
+  inset: 6% 0;
+  border-block: 5vmin solid #832819;
+  box-shadow:
+    0 -4px #291221,
+    0 4px #291221,
+    inset 0 3px #ffb040,
+    inset 0 -4px #351322,
+    inset 0 0 14px #391025;
+}
+.crest {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 43vmin;
+  translate: 50% -50%;
+  color: #ffd261;
+  animation: seal 0.63s cubic-bezier(0.22, 1.45, 0.38, 1) both;
+  filter: drop-shadow(0 7px 0 #5b171a);
+}
+.crest svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.flash {
+  position: absolute;
+  width: 135vmax;
+  height: 1.5vmin;
+  rotate: -27deg;
+  background: white;
+  box-shadow:
+    0 0 13px 6px #ffdb37,
+    0 0 65px 22px #fff19c;
+  border-radius: 100%;
+  animation: glint 0.53s 0.85s both;
+}
+.skip {
+  position: absolute;
+  bottom: 4%;
+  right: 5%;
+  text-shadow: 0 2px 4px #21091c;
+  font-size: 16px;
+}
+@keyframes vanish {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes seal {
+  0% {
+    scale: 1.7;
+    opacity: 0;
+  }
+  80% {
+    scale: 0.95;
+  }
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@keyframes open-door {
+  0% {
+    translate: 0;
+  }
+  14% {
+    translate: var(--nudge, -2%);
+  }
+  100% {
+    translate: var(--opening, -107%);
+  }
+}
+@keyframes glint {
+  0% {
+    scale: 0 0;
+    opacity: 0;
+  }
+  34% {
+    scale: 1 0.65;
+    opacity: 1;
+  }
+  100% {
+    scale: 1 3;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dojo {
+    display: none;
+  }
+}
