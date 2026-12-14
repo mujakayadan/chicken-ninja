@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { duration, type Kind, points, Round } from "../lib/game";
+import { difficulty, duration, type Kind, points, Round } from "../lib/game";
 import { type Entry, personalScores, savePersonal } from "../lib/ranks";
 import { bird } from "./art";
 import { Sound } from "./audio";
@@ -109,7 +109,10 @@ function Guide() {
           </div>
         ))}
       </div>
-      <p>Slice a flock in one quick stroke for a combo. Pause your stroke to start another.</p>
+      <p>
+        Slice a flock in one quick stroke for a combo. The pace picks up until the final 10-second
+        rush!
+      </p>
     </>
   );
 }
@@ -196,6 +199,7 @@ export default function Home() {
     setMode("playing");
   }
   const playing = mode === "playing";
+  const pace = difficulty(hud.time);
   const home = mode === "menu";
   return (
     <main>
@@ -225,9 +229,12 @@ export default function Home() {
             </div>
           </div>
           {playing && (
-            <div className={hud.time <= 10 ? "timer urgent" : "timer"}>
+            <div className={pace.stage === 3 ? "timer urgent" : "timer"}>
               <Icon name="clock" />
               {hud.time}
+              <span key={pace.label} className="pace" data-stage={pace.stage} aria-live="polite">
+                {pace.label}
+              </span>
             </div>
           )}
           <nav>

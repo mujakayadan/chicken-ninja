@@ -9,6 +9,7 @@ One player competes against device records and optional shared scores. The brows
 | FR-01 | Swipe through flapping birds for roasts, points and combos. Flocks of two to four align near mid-screen. Three consecutive hits trigger a cheer. Bats deduct 25 and trigger a warning sound. |
 | FR-02 | Play, pause, resume and replay a 60-second round. Keep the best completed score when storage permits. |
 | FR-03 | Skip the opening, chain strokes without lifting, and view ten ranked scores. Sharing requires an explicit post. |
+| FR-04 | Increase speed, spawn rate, drift and bat pressure with active time. Indicate each stage and preserve flock alignment. |
 | NFR-01 | Play at 390 × 844 and 1280 × 800 with zero gameplay API calls. Verify with touch and mouse smoke tests. |
 
 ## 3. Use cases
@@ -92,7 +93,7 @@ erDiagram
  ROUND ||--o{ HIT : displays
 ```
 
-A round owns transient flyers and hit effects. Flock members share the same flight duration and center. Normalized progress determines their positions across viewport changes. Solo flyers drift independently. Browser storage keeps chicken-best and the ten highest positive rounds in dojo-scores. The shared board stores up to ten tags, scores, bird counts and combos in dojo/top-ten.json.
+A round owns transient flyers and hit effects. Flock members share the same flight duration and center. Normalized progress determines their positions across viewport changes. Solo flyers drift independently. The round clock drives the difficulty curve at 0, 15, 30 and 50 elapsed seconds. Solo flight rates and flock durations are set at spawn. Pausing freezes progression. Browser storage keeps chicken-best and the ten highest positive rounds in dojo-scores. The shared board stores up to ten tags, scores, bird counts and combos in dojo/top-ten.json.
 
 ## 9. Interfaces
 GET /api/leaderboard reads standings. POST /api/leaderboard accepts a three-character tag and round stats, then writes the updated rankings using an ETag condition with up to three attempts. GET / loads the game. GET /api/health checks the process. Pointer coordinates and collision radii use CSS pixels. Time uses seconds.
