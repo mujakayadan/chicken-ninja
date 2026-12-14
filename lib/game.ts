@@ -29,6 +29,29 @@ export type Hit = Flyer & { age: number; value: number; combo: number; angle: nu
 export const duration = 60;
 
 const batThreshold = 0.86;
+const stages = [
+  { label: "Warm-up", from: 0 },
+  { label: "Swift", from: 15 },
+  { label: "Frenzy", from: 30 },
+  { label: "Final rush", from: 50 },
+] as const;
+
+export function difficulty(remaining: number) {
+  const elapsed = Math.min(duration, Math.max(0, duration - remaining));
+  const stage = stages.findLastIndex((s) => elapsed >= s.from);
+  // Time supplies most of the ramp. Each stage change gives a small extra push.
+  const pressure = (0.64 * elapsed) / duration + 0.12 * stage;
+  return {
+    stage,
+    label: stages[stage]?.label ?? stages[0].label,
+    batChance: elapsed < 5 ? 0 : 0.055 + 0.245 * pressure,
+    fallRate: 0.235 + 0.38 * pressure,
+    interval: 0.96 / (1 + 1.45 * pressure + 1.55 * pressure ** 2),
+    drift: 0.045 + 0.056 * pressure,
+    flockSeconds: 3.8 - 1.54 * pressure,
+  };
+}
+
 export function species(random: number): Kind {
   if (random < 0.3) return "chicken";
   if (random < 0.48) return "duck";
@@ -91,12 +114,13 @@ export class Round {
   private count = 0;
   private untilFlock = 2.6;
   private waves = 0;
+  private lastWasBat = false;
   private flock(w: number, h: number, random: () => number) {
     const size = this.waves === 0 ? 3 : 2 + Math.floor(random() * 3);
     this.waves++;
     const center = 0.2 + random() * 0.6;
     const slope = (random() - 0.5) * 0.56;
-    const seconds = 2.55 + (this.time / duration) * 1.25;
+    const seconds = difficulty(this.time).flockSeconds;
     const phase = random() * Math.PI * 2;
     const lead = species(random() * batThreshold);
     for (let i = 0; i < size; i++) {
@@ -114,6 +138,7 @@ export class Round {
       this.birds.push(member);
     }
     this.next = seconds * 0.4;
+    this.lastWasBat = false;
     this.untilFlock = 4.4 + random() * 1.7 + this.time / duration;
     return lead;
   }
@@ -121,13 +146,15 @@ export class Round {
 
   step(dt: number, w: number, h: number, random = Math.random) {
     this.time = Math.max(0, this.time - dt);
+    const pace = difficulty(this.time);
+    const drift = Math.min(w * pace.drift, pace.drift * 1100);
     for (const bird of this.birds) {
       if (bird.formation) {
         positionMember(bird, w, h, dt);
       } else {
         bird.y += bird.speed * dt;
 
-        bird.x = bird.origin + Math.sin(bird.phase) * Math.min(w * 0.065, 64);
+        bird.x = bird.origin + Math.sin(bird.phase) * drift;
       }
 
       bird.phase += dt * 2.5;
@@ -140,10 +167,12 @@ export class Round {
     this.next -= dt;
     if (this.untilFlock > 0 && this.untilFlock < 0.9 && this.time - this.untilFlock > 1.9) return;
     if (this.next > 0 || this.time < 0.6) return;
-    const progress = 1 - this.time / duration;
-    const kind = this.count++ === 0 ? "chicken" : species(random());
+    const batChance = this.lastWasBat ? 0 : pace.batChance;
+    const roll = this.count++ === 0 ? 0 : random();
+    const kind = roll >= 1 - batChance ? "bat" : species((roll / (1 - batChance)) * batThreshold);
+    this.lastWasBat = kind === "bat";
     const radius = Math.min(w * 0.092, h * 0.104, 57) * (kind === "turkey" ? 1.15 : 1);
-    const margin = radius * 1.6 + Math.min(w * 0.065, 64);
+    const margin = radius * 1.6 + drift;
     let x = w / 2;
     for (let i = 0; i < 8; i++) {
       x = margin + random() * (w - 2 * margin);
@@ -156,11 +185,11 @@ export class Round {
       origin: x,
       radius,
       phase: random() * 6.28,
-      speed: (h + 2 * radius) * (0.26 + 0.19 * progress + random() * 0.07),
+      speed: (h + 2 * radius) * (pace.fallRate + random() * 0.07),
     };
     this.birds.push(bird);
     this.birds.sort((a, b) => Number(a.kind === "bat") - Number(b.kind === "bat"));
-    this.next = (0.88 - 0.52 * progress) * (0.8 + random() * 0.4);
+    this.next = pace.interval * (0.8 + random() * 0.4);
     return kind;
   }
 

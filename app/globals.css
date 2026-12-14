@@ -348,3 +348,45 @@ p {
     font-size: 13px;
   }
 }
+
+.pace {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  background: var(--ink);
+  color: #89f6c4;
+  font-size: clamp(12px, 0.52em, 18px);
+  padding: 0.32em 0.76em;
+  border-radius: 1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+.pace[data-stage="1"] {
+  color: #87ecff;
+}
+.pace[data-stage="2"] {
+  color: #ffda45;
+}
+.pace[data-stage="3"] {
+  color: white;
+  background: #c32430;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pace {
+    animation: pace-up 0.46s ease-out;
+  }
+  @keyframes pace-up {
+    0% {
+      scale: 0.8;
+    }
+    40% {
+      scale: 1.26;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+}

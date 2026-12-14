@@ -1,4 +1,4 @@
-import type { Point, Round } from "../lib/game";
+import { difficulty, type Point, type Round } from "../lib/game";
 import { bird, effect, reaction } from "./art";
 import type { Sound } from "./audio";
 import { Trail } from "./strike";
@@ -67,7 +67,16 @@ export function play(
     const spawn = round.step(Math.max(0, (now - previous) / 1000), w, h);
     previous = now;
     if (spawn) sound.call(spawn);
-    if (before !== Math.ceil(round.time)) refresh();
+    const after = Math.ceil(round.time);
+    if (before !== after) {
+      const stage = difficulty(after).stage;
+      if (stage > difficulty(before).stage && after > 0) {
+        const pitch = 360 + stage * 100;
+        sound.tone(pitch, pitch * 1.3, 0.14);
+        sound.tone(pitch * 1.5, pitch * 2, 0.21, 0.11);
+      }
+      refresh();
+    }
     if (!round.time) return;
     c.clearRect(0, 0, w, h);
     for (const b of round.birds) {

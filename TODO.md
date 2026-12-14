@@ -60,5 +60,17 @@ Use the round simulation to coordinate flight paths and the browser sound layer 
 - [x] Test skipping the doors, ongoing drags, combo resets and directional strikes.
 - [x] Check device persistence, global posting and concurrent updates.
 
+### T-004 Increase round difficulty
+- **Milestone:** M1
+- **Depends on:** T-003
+- **Traces:** FR-04, ARCHITECTURE.md §8
+- **Estimate:** 4h
+- **Issue:** #16
+
+**Acceptance criteria**
+
+- [x] Verify safe opening, increasing pressure and late flock combos.
+- [x] Verify all four timer labels, pause, resume and replay in portrait and landscape.
+
 ## Future platforms
 Android and iOS distribution are deferred. Validate safe areas, gestures, suspend and resume, audio interruptions and record persistence on physical devices before store delivery.

@@ -1,4 +1,4 @@
-import { type Kind, Round, species } from "./game";
+import { difficulty, type Kind, Round, species } from "./game";
 
 const start = { x: 0, y: 80 },
   end = { x: 400, y: 80 };
@@ -125,4 +125,60 @@ it("resets combos mid-drag after pausing or passing through empty sky", () => {
   expect(hit()).toBe(1);
   round.beginStroke();
   expect(hit()).toBe(1);
+});
+
+describe("difficulty", () => {
+  it("moves through four stages and starts fresh on replay", () => {
+    expect([60, 46, 45, 31, 30, 11, 10, 1].map((t) => difficulty(t).label)).toEqual([
+      "Warm-up",
+      "Warm-up",
+      "Swift",
+      "Swift",
+      "Frenzy",
+      "Frenzy",
+      "Final rush",
+      "Final rush",
+    ]);
+    expect(difficulty(new Round().time).stage).toBe(0);
+  });
+  it("tightens timing and increases drift and hazard pressure throughout the round", () => {
+    for (let remaining = 59; remaining >= 0; remaining--) {
+      const before = difficulty(remaining + 1),
+        now = difficulty(remaining);
+      expect(now.interval).toBeLessThan(before.interval);
+      expect(now.fallRate).toBeGreaterThan(before.fallRate);
+      expect(now.flockSeconds).toBeLessThan(before.flockSeconds);
+      expect(now.batChance).toBeGreaterThanOrEqual(before.batChance);
+      expect(now.drift).toBeGreaterThan(before.drift);
+    }
+  });
+  it("gives a safe start and separates bats even at maximum hazard rolls", () => {
+    const round = new Round();
+    let previous: Kind | undefined;
+    let bats = 0;
+    for (let i = 0; i < 1800; i++) {
+      const kind = round.step(1 / 30, 390, 844, () => 0.999);
+      if (!kind) continue;
+      if (kind === "bat") {
+        expect(round.time).toBeLessThanOrEqual(55);
+        expect(previous).not.toBe("bat");
+        bats++;
+      }
+      previous = kind;
+    }
+    expect(bats).toBeGreaterThan(0);
+  });
+  it("preserves the final rush combo window", () => {
+    const round = new Round();
+    round.time = 9;
+    for (let i = 0; i < 180; i++) {
+      round.step(1 / 30, 390, 844, () => 0.99);
+      const trio = round.birds.filter((b) => b.formation);
+      if ((trio[0]?.formation?.travel ?? 0) < 0.5) continue;
+      const hits = round.slice({ x: 0, y: 422 }, { x: 390, y: 422 });
+      expect(hits.map((hit) => hit.combo)).toEqual([1, 2, 3]);
+      return;
+    }
+    throw Error("No late flock");
+  });
 });

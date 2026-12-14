@@ -2,6 +2,8 @@
 
 Swipe or drag through the flock before the 60-second timer runs out. Birds flap across the sky and turn into roasts when sliced. Keep a finger down or hold the mouse button across multiple strokes. A pause over 180 ms, more than 550 ms between hits, lifting or hitting a bat resets the combo. Every extra bird in a swipe earns an additional 5 points per combo step.
 
+The timer shows four stages. Warm-up starts with five bat-free seconds. Swift begins after 15 seconds, Frenzy after 30, and Final rush after 50. Each stage brings faster drops, more sideways movement and more frequent bats. Two bats never spawn in a row. The score rules stay the same.
+
 | Target | Points |
 |---|---:|
 | Chicken | 10 |
