@@ -39,9 +39,8 @@ See the [architecture](ARCHITECTURE.md), [delivery plan](TODO.md), [runbook](doc
 ## itch.io
 
 Run `pnpm run build:itch` to create the browser bundle in `build/itch`. GitHub Actions
-also packages it for download and can publish it to itch.io. See the
-[publishing runbook](docs/runbook.md#publish-to-itchio) to configure the destination
-and turn on automatic uploads.
+packages it for download and publishes verified pushes to `main` to itch.io. See
+the [publishing runbook](docs/runbook.md#publish-to-itchio) to configure the destination.
 
 ## License
 

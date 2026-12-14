@@ -52,7 +52,7 @@ A single Next.js process serves the app and static assets on port 3000. The Dock
 The itch.io HTML5 edition uses a separate Vite entry point and the same React game
 component. It bundles relative asset URLs for itch.io's nested hosting path and
 uses only device scores, without Next.js routes or the Blob store. GitHub Actions
-verifies the bundle and publishes it from `main` using butler when configured.
+verifies the bundle and publishes verified pushes to `main` using butler.
 
 ## 7. Runtime flows
 ```mermaid

@@ -10,18 +10,22 @@ edition on pull requests to `dev` and `main`, on pushes to `main`, and when run
 manually. Its `chicken-ninja-itch` artifact is a ZIP with `index.html` at its root.
 The browser build uses device scores and does not call the hosted leaderboard API.
 
+A successful push build on `main` uploads automatically. Configure the destination
+and secret below before promoting the workflow to `main`.
+
 1. In GitHub **Settings → Secrets and variables → Actions**, add the repository
    variable `ITCH_TARGET` in `owner/game:channel` format. Use the established butler
    channel if there is one; for a new channel, use `html5`.
 2. Generate an [itch.io API key](https://itch.io/user/settings/api-keys) with an
    account authorized to upload to the game. Save it directly in GitHub as the
    repository Actions secret `BUTLER_API_KEY`.
-3. From **Actions → itch.io build and publish**, select `main` and run with
-   **publish** checked. If this creates a new channel, open the game's itch.io
-   edit page, mark the upload **Playable in browser**, and save. If a manual
-   upload is already playable, verify the new channel before disabling that upload.
-4. Smoke-test the game on itch.io. Then set the repository Actions variable
-   `ITCH_AUTO_PUBLISH` to `true` for uploads on verified pushes to `main`.
+3. After the first upload, smoke-test the game on itch.io. For a new channel,
+   open the game's itch.io edit page, mark the upload **Playable in browser**,
+   and save before testing. If a manual upload is already playable, verify the
+   new channel before disabling the manual upload.
+
+To retry publishing the current `main` build, run **itch.io build and publish**
+on `main` with **publish** checked.
 
 A manual run with **publish** unchecked only builds and packages the game.
 See the [butler upload guide](https://itch.io/docs/butler/pushing.html) for the

@@ -43,7 +43,7 @@ jobs:
     needs: build
     if: >-
       github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'push' && vars.ITCH_AUTO_PUBLISH == 'true') ||
+      (github.event_name == 'push' ||
        (github.event_name == 'workflow_dispatch' && inputs.publish))
     runs-on: ubuntu-latest
     concurrency:
