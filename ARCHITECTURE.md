@@ -49,6 +49,11 @@ React owns screens. The animation loop updates the HUD only on score or clock ch
 
 A single Next.js process serves the app and static assets on port 3000. The Docker image includes the standalone output and runs as UID 10001. The hosted game runs on Vercel with Node 26. Global scores use a private Vercel Blob store. The container can run independently with device scores.
 
+The itch.io HTML5 edition uses a separate Vite entry point and the same React game
+component. It bundles relative asset URLs for itch.io's nested hosting path and
+uses only device scores, without Next.js routes or the Blob store. GitHub Actions
+verifies the bundle and publishes it from `main` using butler when configured.
+
 ## 7. Runtime flows
 ```mermaid
 sequenceDiagram

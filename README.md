@@ -21,7 +21,7 @@ Birds call occasionally. Three or more hits in one swipe trigger a cheer. Slicin
 
 Press Escape or use Pause to stop the clock. Leaving the tab pauses the round. Sound and fullscreen controls appear on the title screen where supported. Best scores stay in the current browser.
 
-Tap to skip the dojo opening. Reduced-motion preferences skip it automatically. Open Leaderboard to see your ten best positive rounds on this device. After a round you can post a three-character tag, score, combo and bird count to the public global top ten. The standalone file keeps its board on the device.
+Tap to skip the dojo opening. Reduced-motion preferences skip it automatically. Open Leaderboard to see your ten best positive rounds on this device. After a round you can post a three-character tag, score, combo and bird count to the public global top ten. The itch.io edition keeps scores on the device.
 
 ## Development
 
@@ -35,6 +35,13 @@ pnpm dev
 ```
 
 See the [architecture](ARCHITECTURE.md), [delivery plan](TODO.md), [runbook](docs/runbook.md) and [agent guide](AGENTS.md).
+
+## itch.io
+
+Run `pnpm run build:itch` to create the browser bundle in `build/itch`. GitHub Actions
+also packages it for download and can publish it to itch.io. See the
+[publishing runbook](docs/runbook.md#publish-to-itchio) to configure the destination
+and turn on automatic uploads.
 
 ## License
 
