@@ -1,0 +1,103 @@
+name: itch.io build and publish
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload the current main build to itch.io
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - run: pnpm run build:itch
+      - name: Verify browser bundle
+        run: test -s build/itch/index.html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chicken-ninja-itch
+          path: build/itch
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'workflow_dispatch' && inputs.publish))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: itch-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: chicken-ninja-itch
+          path: build/itch
+      - name: Install pinned butler
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/itch-butler"
+          mkdir -p "$dir"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/itchio/butler/releases/download/v15.32.0/butler-linux-amd64.zip \
+            -o "$dir/butler.zip"
+          (
+            cd "$dir"
+            echo '5db7b053fc9b578b86ffaf3520a12b952eb95c9225171cc5720dfbc9fe4574b3  butler.zip' | sha256sum --check
+            unzip -q butler.zip
+            chmod +x linux-amd64/butler
+          )
+          echo "$dir/linux-amd64" >> "$GITHUB_PATH"
+      - run: butler validate build/itch
+      - name: Verify this is still the current main build
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$GITHUB_SHA" != "$main_sha" ]]; then
+            echo "::notice::Skipped upload because a newer main commit exists."
+            exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+      - name: Upload current main build
+        if: steps.current.outputs.publish == 'true'
+        shell: bash
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$ITCH_TARGET" =~ ^[[:alnum:]_-]+/[[:alnum:]_-]+:[[:alnum:]_-]+$ ]]; then
+            echo "::error::Set ITCH_TARGET to the itch.io owner/game:channel."
+            exit 1
+          fi
+          if [[ -z "$BUTLER_API_KEY" ]]; then
+            echo "::error::Set the BUTLER_API_KEY Actions secret."
+            exit 1
+          fi
+          butler push build/itch "$ITCH_TARGET" --if-changed --userversion "$GITHUB_SHA"

@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { type Entry, readEntries } from "../lib/ranks";
 
-export function Board({ local, shared }: { local: Entry[]; shared: Entry[] | null }) {
+export function Board({
+  local,
+  shared,
+  globalLeaderboard,
+}: {
+  local: Entry[];
+  shared: Entry[] | null;
+  globalLeaderboard: boolean;
+}) {
   const [global, setGlobal] = useState(shared);
-  const [online, setOnline] = useState(!!shared);
+  const [online, setOnline] = useState(globalLeaderboard && !!shared);
   const [status, setStatus] = useState("Loading scores…");
   useEffect(() => {
     if (!online || global) return;
@@ -28,7 +36,7 @@ export function Board({ local, shared }: { local: Entry[]; shared: Entry[] | nul
         <button type="button" aria-pressed={!online} onClick={() => setOnline(false)}>
           This device
         </button>
-        {location.protocol !== "file:" && (
+        {globalLeaderboard && (
           <button type="button" aria-pressed={online} onClick={() => setOnline(true)}>
             Global
           </button>
@@ -80,7 +88,6 @@ export function Publish({
     },
     [],
   );
-  if (location.protocol === "file:") return null;
   return (
     <form
       onSubmit={async (event) => {
