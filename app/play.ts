@@ -1,6 +1,7 @@
 import type { Point, Round } from "../lib/game";
 import { bird, effect, reaction } from "./art";
 import type { Sound } from "./audio";
+import { Trail } from "./strike";
 
 export function play(
   canvas: HTMLCanvasElement,
@@ -35,14 +36,14 @@ export function play(
   }
   resize();
   let id: number | undefined, last: Point | undefined;
-  let trail: (Point & { time: number })[] = [];
+  const trail = new Trail();
   function start(e: PointerEvent) {
     if (id !== undefined || e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
     id = e.pointerId;
-    round.combo = 0;
+    round.beginStroke();
     last = { x: e.clientX, y: e.clientY };
-    trail = [{ ...last, time: performance.now() }];
+    trail.clear();
   }
   function move(e: PointerEvent) {
     if (id !== e.pointerId || !last) return;
@@ -50,7 +51,7 @@ export function play(
     const hits = round.slice(last, p);
     if (hits.length) sound.react(hits);
     if (hits.length) refresh();
-    trail.push({ ...last, time: performance.now() }, { ...p, time: performance.now() });
+    trail.add(last, p);
     last = p;
   }
   function end(e: PointerEvent) {
@@ -86,23 +87,7 @@ export function play(
     }
     const lastEvent = round.hits.findLast((hit) => hit.combo !== 1);
     if (lastEvent) reaction(c, lastEvent, w, h);
-    trail = trail.filter((p) => now - p.time < 145);
-    c.save();
-    c.lineCap = "round";
-    c.shadowBlur = 10;
-    c.shadowColor = "#0ff";
-    c.strokeStyle = "white";
-    for (let i = 1; i < trail.length; i++) {
-      c.lineWidth = (8 * i) / trail.length;
-      c.beginPath();
-      const a = trail[i - 1],
-        b = trail[i];
-      if (!a || !b) continue;
-      c.moveTo(a.x, a.y);
-      c.lineTo(b.x, b.y);
-      c.stroke();
-    }
-    c.restore();
+    trail.draw(c, now);
     frame = requestAnimationFrame(tick);
   }
   function visibility() {

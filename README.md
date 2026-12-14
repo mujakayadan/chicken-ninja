@@ -1,6 +1,6 @@
 # Chicken Ninja
 
-Swipe or drag through the flock before the 60-second timer runs out. Birds flap across the sky and turn into roasts when sliced. A new swipe resets the combo. Every extra bird in a swipe earns an additional 5 points per combo step.
+Swipe or drag through the flock before the 60-second timer runs out. Birds flap across the sky and turn into roasts when sliced. Keep a finger down or hold the mouse button across multiple strokes. A pause over 180 ms, more than 550 ms between hits, lifting or hitting a bat resets the combo. Every extra bird in a swipe earns an additional 5 points per combo step.
 
 | Target | Points |
 |---|---:|
@@ -18,6 +18,8 @@ Look for flocks of two to four birds. They fly in from above, line up near the m
 Birds call occasionally. Three or more hits in one swipe trigger a cheer. Slicing a bat plays a squeak and a descending honk.
 
 Press Escape or use Pause to stop the clock. Leaving the tab pauses the round. Sound and fullscreen controls appear on the title screen where supported. Best scores stay in the current browser.
+
+Tap to skip the dojo opening. Reduced-motion preferences skip it automatically. Open Leaderboard to see your ten best positive rounds on this device. After a round you can post a three-character tag, score, combo and bird count to the public global top ten. The standalone file keeps its board on the device.
 
 ## Development
 

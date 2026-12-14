@@ -1,0 +1,87 @@
+.links,
+.tabs,
+form div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.links .help {
+  font-size: clamp(13px, min(3.6vw, 2.5dvh), 27px);
+  padding: 0.55em 0.9em;
+  min-height: 44px;
+}
+.links svg {
+  font-size: 1.3em;
+}
+.tabs {
+  margin: 18px 0;
+}
+.tabs button,
+.card form button {
+  font-size: 16px;
+  background: #15203d;
+  border: 2px solid #101835;
+  border-radius: 16px;
+  padding: 10px 13px;
+}
+.tabs [aria-pressed="true"],
+.card form button {
+  color: #141d40;
+  background: #ffce3e;
+}
+.card form button:disabled {
+  opacity: 0.55;
+}
+form {
+  border-block: 1px solid #ffffff42;
+  margin: 10px 0;
+  padding: 15px 0;
+  font-size: 16px;
+}
+form div {
+  margin-top: 10px;
+}
+input {
+  font:
+    22px Arcade,
+    sans-serif;
+  background: white;
+  border-radius: 10px;
+  text-align: center;
+  width: 5em;
+  letter-spacing: 0.15em;
+  padding: 6px;
+  text-transform: uppercase;
+}
+table {
+  width: 100%;
+  border-spacing: 0 4px;
+  font-size: clamp(16px, 2.4vh, 22px);
+}
+th {
+  font-weight: 400;
+  font-size: 14px;
+  text-transform: uppercase;
+  color: #f4c44a;
+}
+td {
+  padding: 0.23em;
+  background: #111c35;
+}
+td:first-child {
+  border-radius: 10px 0 0 10px;
+}
+td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+tbody tr:first-child td {
+  color: #ffe251;
+  background: #5c401f;
+}
+@media (max-width: 355px) {
+  .links .help {
+    font-size: 12px;
+    padding: 0.45em 0.6em;
+  }
+}
