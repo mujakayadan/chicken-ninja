@@ -25,7 +25,7 @@ export type Flyer = Point & {
   speed: number;
   radius: number;
 };
-export type Hit = Flyer & { age: number; value: number; combo: number };
+export type Hit = Flyer & { age: number; value: number; combo: number; angle: number };
 export const duration = 60;
 
 const batThreshold = 0.86;
@@ -79,6 +79,12 @@ export class Round {
   sliced = 0;
   combo = 0;
   longest = 0;
+  private lastMove = Infinity;
+  private lastHit = Infinity;
+  beginStroke() {
+    this.combo = 0;
+    this.lastMove = this.time;
+  }
   birds: Flyer[] = [];
   hits: Hit[] = [];
   next = 0;
@@ -160,6 +166,10 @@ export class Round {
 
   slice(a: Point, b: Point) {
     if (this.time <= 0) return [];
+    if (a.x === b.x && a.y === b.y) return [];
+    if (this.lastMove - this.time > 0.18 || this.lastHit - this.time > 0.55) this.combo = 0;
+    this.lastMove = this.time;
+    const angle = Math.atan2(b.y - a.y, b.x - a.x);
     const hits: Hit[] = [];
     const targets = this.birds.filter((bird) => intersects(a, b, bird));
     targets.sort((u, v) => (u.x - v.x) * (b.x - a.x) + (u.y - v.y) * (b.y - a.y));
@@ -170,7 +180,8 @@ export class Round {
       this.longest = Math.max(this.combo, this.longest);
       const value = points[bird.kind] + Math.max(0, this.combo - 1) * 5;
       this.score += value;
-      hits.push({ ...bird, value, combo: this.combo, age: 0 });
+      this.lastHit = this.time;
+      hits.push({ ...bird, value, combo: this.combo, age: 0, angle });
     }
     this.hits.push(...hits);
     this.birds = this.birds.filter((bird) => !targets.includes(bird));

@@ -104,3 +104,25 @@ it("keeps the opening flock within reach during a 300 ms swipe", () => {
     tick(0.1);
   }
 });
+
+it("resets combos mid-drag after pausing or passing through empty sky", () => {
+  const round = new Round();
+  round.next = 2;
+  const hit = () => {
+    round.birds = [target("chicken", 50)];
+    return round.slice(start, end)[0]?.combo;
+  };
+  round.beginStroke();
+  expect(hit()).toBe(1);
+  round.step(0.1, 400, 800);
+  expect(hit()).toBe(2);
+  round.step(0.19, 400, 800);
+  expect(hit()).toBe(1);
+  for (let i = 0; i < 6; i++) {
+    round.step(0.1, 400, 800);
+    round.slice(start, end);
+  }
+  expect(hit()).toBe(1);
+  round.beginStroke();
+  expect(hit()).toBe(1);
+});

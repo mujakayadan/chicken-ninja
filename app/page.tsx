@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { duration, type Kind, points, Round } from "../lib/game";
+import { type Entry, personalScores, savePersonal } from "../lib/ranks";
 import { bird } from "./art";
 import { Sound } from "./audio";
+import { Board, Publish } from "./board";
+import { Dojo } from "./dojo";
 import { play } from "./play";
 
-type Mode = "menu" | "playing" | "paused" | "guide" | "finished";
+type Mode = "board" | "menu" | "playing" | "paused" | "guide" | "finished";
 
 const icons = {
   trophy: (
@@ -78,7 +81,10 @@ function Guide() {
   return (
     <>
       <h2>How to play</h2>
-      <p>60 seconds. Swipe or drag through birds to roast them. Dodge the bats!</p>
+      <p>
+        60 seconds. Drag through birds to roast them. Keep your finger down between strikes. Dodge
+        the bats!
+      </p>
       <div className="list">
         {Object.entries(points).map(([kind, value]) => (
           <div key={kind}>
@@ -103,10 +109,7 @@ function Guide() {
           </div>
         ))}
       </div>
-      <p>
-        Watch for flocks lining up! Swipe through them together for a rising bonus. Bats break your
-        combo.
-      </p>
+      <p>Slice a flock in one quick stroke for a combo. Pause your stroke to start another.</p>
     </>
   );
 }
@@ -122,6 +125,10 @@ function loadBest() {
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>("menu");
+  const [local, setLocal] = useState<Entry[]>([]);
+  const [shared, setShared] = useState<Entry[] | null>(null);
+  const [notice, setNotice] = useState("");
+  const [result, setResult] = useState<Entry | null>(null);
   const [sound] = useState(() => new Sound());
   const [muted, mute] = useState(false);
   const [best, setBest] = useState(0);
@@ -132,6 +139,7 @@ export default function Home() {
   const surface = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     setBest(loadBest());
+    setLocal(personalScores());
     setCanExpand(document.fullscreenEnabled);
     function update() {
       setFull(!!document.fullscreenElement);
@@ -151,6 +159,16 @@ export default function Home() {
       () => {
         setHud({ time: Math.ceil(round.time), score: round.score });
         if (round.time === 0) {
+          if (round.score > 0) {
+            const entry = {
+              name: "YOU",
+              score: round.score,
+              combo: round.longest,
+              birds: round.sliced,
+            };
+            setResult(entry);
+            setLocal(savePersonal(entry));
+          }
           const record = Math.max(best, round.score, loadBest());
           setBest(record);
           try {
@@ -170,6 +188,9 @@ export default function Home() {
     sound.tone(410, 820, 0.25);
     if (mode !== "paused") {
       setRound(new Round());
+      setResult(null);
+      setShared(null);
+      setNotice("");
       setHud({ score: 0, time: duration });
     }
     setMode("playing");
@@ -178,6 +199,7 @@ export default function Home() {
   const home = mode === "menu";
   return (
     <main>
+      <Dojo />
       <div className="petals" aria-hidden="true">
         {Array.from({ length: 18 }, (_, i) => (
           <i
@@ -266,15 +288,26 @@ export default function Home() {
             <Icon name="play" />
             Play
           </button>
-          <button type="button" className="help" onClick={() => setMode("guide")}>
-            <span>?</span>How to play
-          </button>
+          <div className="links">
+            <button type="button" className="help" onClick={() => setMode("board")}>
+              <Icon name="trophy" />
+              Leaderboard
+            </button>
+            <button type="button" className="help" onClick={() => setMode("guide")}>
+              <span>?</span>How to play
+            </button>
+          </div>
         </section>
       )}
       {!home && !playing && (
         <section className="shade">
           <div className="card">
-            {mode === "guide" ? (
+            {mode === "board" ? (
+              <>
+                {notice && <p>{notice}</p>}
+                <Board local={local} shared={shared} />
+              </>
+            ) : mode === "guide" ? (
               <Guide />
             ) : (
               <>
@@ -283,14 +316,41 @@ export default function Home() {
                 <p>
                   {round.sliced} roasted · {round.longest}× best combo
                 </p>
-                {mode === "finished" && <p>Best score &nbsp; {best}</p>}
+                {mode === "finished" && (
+                  <>
+                    <p>Best score &nbsp; {best}</p>
+                    {result && (
+                      <Publish
+                        result={result}
+                        posted={(rows, placed) => {
+                          setShared(rows);
+                          setNotice(
+                            placed ? "You made the top 10!" : "Outside the top 10 this time.",
+                          );
+                          setMode("board");
+                        }}
+                      />
+                    )}
+                    <button className="back" type="button" onClick={() => setMode("board")}>
+                      <Icon name="trophy" /> Leaderboard
+                    </button>
+                  </>
+                )}
               </>
             )}
             <button type="button" className="action" onClick={begin}>
               <Icon name="play" />
               {mode === "paused" ? "Resume" : mode === "finished" ? "Play again" : "Play"}
             </button>
-            <button type="button" className="back" onClick={() => setMode("menu")}>
+            <button
+              type="button"
+              className="back"
+              onClick={() => {
+                setMode("menu");
+                setNotice("");
+                setShared(null);
+              }}
+            >
               Main menu
             </button>
           </div>

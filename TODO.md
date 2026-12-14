@@ -48,5 +48,17 @@ Use the round simulation to coordinate flight paths and the browser sound layer 
 - [x] Include puffins, parrots and owls in the guide and scoring table.
 - [x] Render calls, cheers and a distinct bat penalty sound. Verify mute silences the output.
 
+### T-003 Open the dojo and rank rounds
+- **Milestone:** M1
+- **Depends on:** T-002
+- **Traces:** FR-03, NFR-01, ARCHITECTURE.md §9
+- **Estimate:** 1d
+- **Issue:** #13
+
+**Acceptance criteria**
+
+- [x] Test skipping the doors, ongoing drags, combo resets and directional strikes.
+- [x] Check device persistence, global posting and concurrent updates.
+
 ## Future platforms
 Android and iOS distribution are deferred. Validate safe areas, gestures, suspend and resume, audio interruptions and record persistence on physical devices before store delivery.
