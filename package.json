@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:itch": "vite build --config itch/vite.config.ts",
     "start": "next start",
     "lint": "biome check .",
     "format": "biome check --write .",
@@ -37,6 +38,7 @@
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "31.2.0",
     "typescript": "7.0.2",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   }
 }

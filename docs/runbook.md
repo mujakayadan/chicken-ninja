@@ -3,6 +3,34 @@
 ## Deploy
 Run `pnpm install --frozen-lockfile`, `pnpm run check` and `pnpm build` on Node 26. Build with `docker build -t chicken-ninja .` and start with `docker run --rm -p 127.0.0.1:3000:3000 chicken-ninja`.
 
+## Publish to itch.io
+
+The **itch.io build and publish** workflow runs checks and builds the static browser
+edition on pull requests to `dev` and `main`, on pushes to `main`, and when run
+manually. Its `chicken-ninja-itch` artifact is a ZIP with `index.html` at its root.
+The browser build uses device scores and does not call the hosted leaderboard API.
+
+A successful push build on `main` uploads automatically. Configure the destination
+and secret below before promoting the workflow to `main`.
+
+1. In GitHub **Settings → Secrets and variables → Actions**, add the repository
+   variable `ITCH_TARGET` in `owner/game:channel` format. Use the established butler
+   channel if there is one; for a new channel, use `html5`.
+2. Generate an [itch.io API key](https://itch.io/user/settings/api-keys) with an
+   account authorized to upload to the game. Save it directly in GitHub as the
+   repository Actions secret `BUTLER_API_KEY`.
+3. After the first upload, smoke-test the game on itch.io. For a new channel,
+   open the game's itch.io edit page, mark the upload **Playable in browser**,
+   and save before testing. If a manual upload is already playable, verify the
+   new channel before disabling the manual upload.
+
+To retry publishing the current `main` build, run **itch.io build and publish**
+on `main` with **publish** checked.
+
+A manual run with **publish** unchecked only builds and packages the game.
+See the [butler upload guide](https://itch.io/docs/butler/pushing.html) for the
+channel setup.
+
 ## Rollback
 Redeploy the last verified image and repeat the smoke test.
 
