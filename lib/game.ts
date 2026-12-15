@@ -6,7 +6,7 @@ export const points = {
   parrot: 30,
   owl: 35,
   turkey: 50,
-  bat: -25,
+  bat: -50,
 };
 export type Kind = keyof typeof points;
 export type Point = { x: number; y: number };

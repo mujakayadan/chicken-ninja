@@ -50,4 +50,4 @@ Git stores the source and art. Device records and the casual top ten have no sep
 Rebuild from a verified commit if the image is unavailable. Repeat deployment and the smoke test.
 
 ## Routine operations
-After each update open How to play, start, swipe through a bird, pause, rotate and resume. Complete a round, reload and check the best score. Test audio after a user gesture and confirm mute works.
+After each update open How to play, start, swipe through a bird, pause, rotate and resume. Complete a round, reload and check the best score. Test audio after a user gesture and confirm mute works. Slice a bat and verify the violet impact, descending warning, 50-point loss and combo reset. Check that the penalty stays legible with reduced motion enabled.
