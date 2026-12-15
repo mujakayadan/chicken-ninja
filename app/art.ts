@@ -1,5 +1,5 @@
 import type { Hit, Kind } from "../lib/game";
-import { burst } from "./strike";
+import { batBurst, burst } from "./strike";
 
 type Pen = CanvasRenderingContext2D;
 const ink = "#171731",
@@ -171,47 +171,63 @@ function roast(c: Pen) {
     oval(c, 22, 6, 4, 7, "#ffba44", 0, 0.55);
   });
 }
-export function effect(c: Pen, hit: Hit) {
-  const t = hit.age,
-    bat = hit.kind === "bat";
+export function effect(c: Pen, hit: Hit, reducedMotion: boolean) {
+  const t = hit.age;
+  const bat = hit.kind === "bat";
   c.globalAlpha = Math.min(1, (0.85 - t) * 4);
-  if (!bat) {
-    c.save();
-    c.translate(0, 170 * t * t - 67 * t);
-    c.rotate(t * 3);
-    roast(c);
-    c.restore();
+  if (bat) {
+    batBurst(c, hit, reducedMotion);
+    return;
   }
+
+  c.save();
+  c.translate(0, 170 * t * t - 67 * t);
+  c.rotate(t * 3);
+  roast(c);
+  c.restore();
   burst(c, hit);
+
   c.textAlign = "center";
   c.lineWidth = 6;
   c.strokeStyle = ink;
-  c.fillStyle = bat ? "#ff5353" : "#ffed4d";
+  c.fillStyle = "#ffed4d";
   c.font = "34px Arcade, sans-serif";
-  const value = (bat ? "" : "+") + hit.value;
+  const value = `+${hit.value}`;
   const y = Math.max((-hit.y * 46) / hit.radius + 33, -36 - t * 48);
   c.strokeText(value, 0, y);
   c.fillText(value, 0, y);
 }
 
-export function reaction(c: Pen, hit: Hit, w: number, h: number) {
+function batVignette(c: Pen, w: number, h: number, age: number) {
+  const r = Math.hypot(w, h) / 2;
+  const color = c.createRadialGradient(w / 2, h / 2, r * 0.32, w / 2, h / 2, r);
+  color.addColorStop(0, "#300b3000");
+  color.addColorStop(1, "#300b30b0");
+  c.globalAlpha = 1 - age / 0.42;
+  c.fillStyle = color;
+  c.fillRect(0, 0, w, h);
+}
+
+export function reaction(c: Pen, hit: Hit, w: number, h: number, reducedMotion: boolean) {
   const bat = hit.kind === "bat";
   if (!bat && hit.combo < 2) return;
-  const label = bat ? "OOPS!" : `${hit.combo}× COMBO!`;
-  const size = Math.min(48, w * 0.092, h * 0.072);
-  const pop = 1 + 0.15 * Math.sin(Math.min(1, hit.age * 5) * Math.PI);
+  const label = bat ? `BAT HIT  −${Math.abs(hit.value)}` : `${hit.combo}× COMBO!`;
+  const size = Math.min(48, w * (bat ? 0.072 : 0.092), h * 0.072);
+  const pop = reducedMotion ? 1 : 1 + 0.15 * Math.sin(Math.min(1, hit.age * 5) * Math.PI);
   c.save();
-  c.translate(w / 2, Math.min(h * 0.38, Math.max(102, h * 0.2)) - hit.age * 15);
+  if (bat && !reducedMotion && hit.age < 0.42) batVignette(c, w, h, hit.age);
+  const rise = reducedMotion ? 0 : hit.age * 15;
+  c.translate(w / 2, Math.min(h * 0.38, Math.max(102, h * 0.2)) - rise);
   c.scale(pop, pop);
-  c.rotate(-0.055);
-  c.globalAlpha = Math.min(1, (0.85 - hit.age) * 4);
+  if (!reducedMotion) c.rotate(-0.055);
+  c.globalAlpha = Math.min(1, Math.max(0, ((bat ? 0.7 : 0.85) - hit.age) * 4));
   c.font = `${size}px Arcade, sans-serif`;
   c.textAlign = "center";
   c.lineJoin = "round";
   c.lineWidth = size * 0.19;
   c.strokeStyle = ink;
   c.strokeText(label, 0, 0);
-  c.fillStyle = bat ? "#ff7868" : hit.combo >= 3 ? "#ffdb36" : white;
+  c.fillStyle = bat ? "#ffa0ad" : hit.combo >= 3 ? "#ffdb36" : white;
   c.fillText(label, 0, 0);
   c.restore();
 }

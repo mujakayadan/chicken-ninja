@@ -120,9 +120,10 @@ export class Sound {
     if (hits.some((hit) => hit.kind === "bat")) {
       this.nextCall = now + 1;
       this.nextCheer = now + 0.75;
-      this.voice([0, 0.14, [1400, 1880, 770], 2200]);
-      this.voice([0.1, 0.22, [310, 370, 225], 880], 0.24);
-      this.voice([0.33, 0.43, [265, 250, 170, 120, 91], 630], 0.26);
+      this.tone(145, 47, 0.28, 0, "triangle", 0.19);
+      this.voice([0.02, 0.2, [1750, 2100, 820, 320], 2250], 0.14);
+      this.tone(210, 77, 0.36, 0.14, "sawtooth", 0.075);
+      this.tone(83, 42, 0.27, 0.32, "sine", 0.1);
       return;
     }
     this.tone(1600, 100, 0.12, 0, "triangle");

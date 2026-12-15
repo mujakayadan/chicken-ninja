@@ -6,7 +6,7 @@ One player competes against device records and optional shared scores. The brows
 ## 2. Requirements
 | ID | Acceptance |
 |---|---|
-| FR-01 | Swipe through flapping birds for roasts, points and combos. Flocks of two to four align near mid-screen. Three consecutive hits trigger a cheer. Bats deduct 25 and trigger a warning sound. |
+| FR-01 | Swipe through flapping birds for roasts, points and combos. Flocks of two to four align near mid-screen. Three consecutive hits trigger a cheer. Bats deduct 50, reset the combo and trigger a violet impact and layered warning sound. |
 | FR-02 | Play, pause, resume and replay a 60-second round. Keep the best completed score when storage permits. |
 | FR-03 | Skip the opening, chain strokes without lifting, and view ten ranked scores. Sharing requires an explicit post. |
 | FR-04 | Increase speed, spawn rate, drift and bat pressure with active time. Indicate each stage and preserve flock alignment. |
@@ -137,4 +137,4 @@ Local play uses no hosted resources. Global reads and qualifying posts use Verce
 Audio policies and touch handling differ by device. Verify on physical phones before native distribution. Reuse lib/game.ts and adapt the rendering, audio, input and persistence interfaces for each host.
 
 ## 19. Glossary
-A flyer is a live target. A combo counts consecutive birds in a quick stroke. A bat, release, movement gap over 180 ms or hit gap over 550 ms resets the count.
+A flyer is a live target. A combo counts consecutive birds in a quick stroke. A bat hit shows the penalty above the field; reduced-motion mode removes traveling particles and the edge pulse. A bat, release, movement gap over 180 ms or hit gap over 550 ms resets the count.

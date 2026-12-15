@@ -14,8 +14,10 @@ describe("Arcade rules", () => {
       target("chicken", 50),
       target("turkey", 350),
     ];
-    expect(round.slice(start, end).map((h) => h.value)).toEqual([10, 20, -25, 50]);
-    expect(round.score).toBe(55);
+    const hits = round.slice(start, end);
+    expect(hits.map((hit) => hit.value)).toEqual([10, 20, -50, 50]);
+    expect(hits.map((hit) => hit.combo)).toEqual([1, 2, 0, 1]);
+    expect(round.score).toBe(30);
     expect(round.longest).toBe(2);
     expect(round.sliced).toBe(3);
     expect(round.slice(end, start)).toHaveLength(0);
@@ -33,7 +35,7 @@ describe("Arcade rules", () => {
     const round = new Round();
     round.birds = [target("bat", 90)];
     round.slice(end, start);
-    expect(round.score).toBe(-25);
+    expect(round.score).toBe(-50);
     round.step(61, 400, 800);
     expect(round.time).toBe(0);
     round.birds = [target("duck", 80)];

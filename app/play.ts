@@ -37,6 +37,7 @@ export function play(
   resize();
   let id: number | undefined, last: Point | undefined;
   const trail = new Trail();
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   function start(e: PointerEvent) {
     if (id !== undefined || e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
@@ -91,12 +92,13 @@ export function play(
       c.save();
       c.translate(hit.x, hit.y);
       c.scale(hit.radius / 46, hit.radius / 46);
-      effect(c, hit);
+      effect(c, hit, reducedMotion.matches);
       c.restore();
     }
-    const lastEvent = round.hits.findLast((hit) => hit.combo !== 1);
-    if (lastEvent) reaction(c, lastEvent, w, h);
     trail.draw(c, now);
+    const lastBat = round.hits.findLast((hit) => hit.kind === "bat" && hit.age < 0.7);
+    const lastEvent = lastBat ?? round.hits.findLast((hit) => hit.combo >= 2);
+    if (lastEvent) reaction(c, lastEvent, w, h, reducedMotion.matches);
     frame = requestAnimationFrame(tick);
   }
   function visibility() {
