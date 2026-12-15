@@ -63,7 +63,7 @@ export function burst(c: Pen, hit: Hit) {
   if (t > 0.56) return;
   c.save();
   c.rotate(hit.angle);
-  const accent = hit.kind === "bat" ? "#ff5376" : hit.combo >= 3 ? "#ffbc17" : "#0be8ff";
+  const accent = hit.combo >= 3 ? "#ffbc17" : "#0be8ff";
   c.globalAlpha = Math.min(1, (0.56 - t) * 4);
   const d = 1 - (1 - t / 0.56) ** 3;
   for (let i = 0; i < 14; i++) {
@@ -102,5 +102,58 @@ export function burst(c: Pen, hit: Hit) {
     c.fillStyle = "white";
     c.fill();
   }
+  c.restore();
+}
+
+export function batBurst(c: Pen, hit: Hit, reducedMotion: boolean) {
+  const duration = 0.62;
+  const t = hit.age / duration;
+  if (t >= 1) return;
+  const spread = reducedMotion ? 0.28 : 1 - (1 - t) ** 3;
+  c.save();
+  c.globalAlpha = Math.min(1, (1 - t) * 2.2);
+  c.rotate(hit.angle);
+  for (const [r, width, color] of [
+    [33 + spread * 75, 7, "#3b174d"],
+    [23 + spread * 63, 4, "#ff678d"],
+  ] as const) {
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.lineWidth = width;
+    c.strokeStyle = color;
+    c.stroke();
+  }
+  if (!reducedMotion) {
+    for (let i = 0; i < 16; i++) {
+      const angle = (i * Math.PI) / 8;
+      const range = 34 + spread * (62 + (i % 3) * 16);
+      c.save();
+      c.translate(Math.cos(angle) * range, Math.sin(angle) * range);
+      c.rotate(angle + t * 1.45);
+      c.fillStyle = i % 2 ? "#913be3" : "#ffa0ad";
+      c.beginPath();
+      c.moveTo(18, 0);
+      c.lineTo(-8, -5);
+      c.lineTo(-3, 0);
+      c.lineTo(-8, 5);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+  }
+  c.beginPath();
+  c.moveTo(-88, 16);
+  c.lineTo(-25, -15);
+  c.lineTo(-8, 2);
+  c.lineTo(36, -21);
+  c.lineTo(19, 8);
+  c.lineTo(87, -12);
+  c.lineJoin = "round";
+  c.lineWidth = 12;
+  c.strokeStyle = "#3b174d";
+  c.stroke();
+  c.lineWidth = 4;
+  c.strokeStyle = "#ff9bb8";
+  c.stroke();
   c.restore();
 }
